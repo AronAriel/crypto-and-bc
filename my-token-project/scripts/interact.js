@@ -2,34 +2,47 @@ const { ethers } = require("hardhat");
 
 async function main() {
 
-    const proxyAddress = "0x6eDDAF3F5d6365Da9441F1bB1ECBB6C548865874";
+    const [owner1, owner2, owner3, recipient] = await ethers.getSigners();
 
-    const token = await ethers.getContractAt(
-        "contracts/ERC20V1Upgradeable.sol:ERC20V1",
-        proxyAddress
+    const walletAddress = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+
+    const wallet = await ethers.getContractAt("MultiSigWallet", walletAddress);
+
+    console.log("Owner1:", owner1.address);
+    console.log("Owner2:", owner2.address);
+    console.log("Recipient:", recipient.address);
+
+    // 👉 отправляем ETH в контракт
+    console.log("Funding contract...");
+    await owner1.sendTransaction({
+        to: walletAddress,
+        value: ethers.parseEther("0.1")
+    });
+
+    console.log("Contract funded");
+
+    // 👉 создаём транзакцию
+    console.log("Submitting transaction...");
+    await wallet.connect(owner1).submitTransaction(
+        recipient.address,
+        ethers.parseEther("0.01"),
+        "0x"
     );
 
-    const [user] = await ethers.getSigners();
+    console.log("Transaction submitted");
 
-    console.log("User:", user.address);
+    // 👉 подтверждения
+    await wallet.connect(owner1).confirmTransaction(0);
+    console.log("Owner1 confirmed");
 
-    const user2 = "0x000000000000000000000000000000000000dEaD";
+    await wallet.connect(owner2).confirmTransaction(0);
+    console.log("Owner2 confirmed");
 
-    let bal = await token.balanceOf(user.address);
-    console.log("Initial balance:", bal.toString());
+    // 👉 выполнение
+    console.log("Executing transaction...");
+    await wallet.connect(owner1).executeTransaction(0);
 
-    console.log("Minting...");
-    await (await token.mint(user.address, ethers.parseEther("100"))).wait();
-
-    bal = await token.balanceOf(user.address);
-    console.log("After mint:", bal.toString());
-
-    console.log("Transferring...");
-
-    await (await token.transfer(user2, ethers.parseEther("10"))).wait();
-
-    console.log("User1:", await token.balanceOf(user.address));
-    console.log("User2:", await token.balanceOf(user2));
+    console.log("Transaction executed SUCCESS");
 }
 
 main().catch(console.error);

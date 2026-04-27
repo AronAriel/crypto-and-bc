@@ -1,22 +1,24 @@
-const hre = require("hardhat");
+const { ethers } = require("hardhat");
 
 async function main() {
-    const [deployer] = await hre.ethers.getSigners();
 
-    console.log("Deploying with:", deployer.address);
+    const [owner1, owner2, owner3] = await ethers.getSigners();
 
-    const MyToken = await hre.ethers.getContractFactory("MyToken");
+    console.log("Owners:");
+    console.log("Owner1:", owner1.address);
+    console.log("Owner2:", owner2.address);
+    console.log("Owner3:", owner3.address);
 
-    const initialSupply = hre.ethers.parseEther("1000000");
+    const MultiSig = await ethers.getContractFactory("MultiSigWallet");
 
-    const token = await MyToken.deploy(initialSupply);
+    const owners = [owner1.address, owner2.address, owner3.address];
+    const requiredConfirmations = 2;
 
-    await token.waitForDeployment();
+    const wallet = await MultiSig.deploy(owners, requiredConfirmations);
 
-    console.log("Deployed to:", await token.getAddress());
+    await wallet.waitForDeployment();
+
+    console.log("MultiSig deployed to:", await wallet.getAddress());
 }
 
-main().catch((e) => {
-    console.error(e);
-    process.exitCode = 1;
-});
+main().catch(console.error);
