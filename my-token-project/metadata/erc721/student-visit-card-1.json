@@ -1,0 +1,23 @@
+{
+  "name": "Student Visit Card #1",
+  "description": "Soulbound ERC-721 visit card for a blockchain course student.",
+  "image": "ipfs://bafybeib7nwxsbsymdexccycr6mtpfgedswswpulet2ox4cdbp3gplvi2aa",
+  "attributes": [
+    {
+      "trait_type": "studentName",
+      "value": "Aron Student"
+    },
+    {
+      "trait_type": "studentID",
+      "value": "BC-2026-001"
+    },
+    {
+      "trait_type": "course",
+      "value": "Blockchain and Cryptocurrency"
+    },
+    {
+      "trait_type": "year",
+      "value": "2026"
+    }
+  ]
+}

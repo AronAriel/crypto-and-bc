@@ -3,7 +3,12 @@ require("@openzeppelin/hardhat-upgrades");
 require("dotenv").config();
 
 module.exports = {
-  solidity: "0.8.20",
+  solidity: {
+    version: "0.8.26",
+    settings: {
+      evmVersion: "cancun"
+    }
+  },
   networks: {
     sepolia: {
       url: process.env.SEPOLIA_RPC_URL,
